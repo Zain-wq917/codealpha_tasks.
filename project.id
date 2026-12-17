@@ -1,0 +1,154 @@
+let isLogin = true;
+let currentUser = localStorage.getItem("currentUser") || "";
+let projects = JSON.parse(localStorage.getItem("projects") || "[]");
+let currentProjectId = null;
+
+const $ = id => document.getElementById(id);
+
+function save() {
+  localStorage.setItem("projects", JSON.stringify(projects));
+}
+
+$("toggleAuth").onclick = () => {
+  isLogin = !isLogin;
+  $("authTitle").textContent = isLogin ? "Login to your account" : "Create your account";
+  $("authBtn").textContent = isLogin ? "Login" : "Sign Up";
+  $("toggleAuth").textContent = isLogin ? "Sign Up" : "Login";
+};
+
+$("authBtn").onclick = () => {
+  const name = $("username").value.trim();
+  const pass = $("password").value.trim();
+  if (!name || !pass) return alert("Username aur password likho");
+
+  let users = JSON.parse(localStorage.getItem("users") || "{}");
+
+  if (isLogin) {
+    if (users[name] !== pass) return alert("Username ya password ghalat hai. Pehle Sign Up karo");
+  } else {
+    if (users[name]) return alert("Ye username pehle se hai, Login karo");
+    users[name] = pass;
+    localStorage.setItem("users", JSON.stringify(users));
+  }
+
+  currentUser = name;
+  localStorage.setItem("currentUser", name);
+  showApp();
+};
+
+$("logoutBtn").onclick = () => {
+  localStorage.removeItem("currentUser");
+  location.reload();
+};
+
+function showApp() {
+  $("authBox").classList.add("hidden");
+  $("appBox").classList.remove("hidden");
+  $("welcome").textContent = "Welcome, " + currentUser;
+  renderProjects();
+}
+
+$("addProjectBtn").onclick = () => {
+  const name = $("projectName").value.trim();
+  if (!name) return alert("Project ka naam likho");
+  const project = { id: Date.now(), name, tasks: [] };
+  projects.push(project);
+  currentProjectId = project.id;
+  $("projectName").value = "";
+  save();
+  renderProjects();
+};
+
+function renderProjects() {
+  $("projectList").innerHTML = "";
+  projects.forEach(p => {
+    const li = document.createElement("li");
+    li.textContent = p.name;
+    if (p.id === currentProjectId) li.className = "active";
+    li.onclick = () => { currentProjectId = p.id; renderProjects(); };
+    $("projectList").appendChild(li);
+  });
+  renderTasks();
+}
+
+function getProject() {
+  return projects.find(p => p.id === currentProjectId);
+}
+
+$("addTaskBtn").onclick = () => {
+  const project = getProject();
+  if (!project) return alert("Pehle project banao ya select karo");
+
+  const title = $("taskTitle").value.trim();
+  if (!title) return alert("Task ka naam likho");
+
+  project.tasks.push({
+    id: Date.now(),
+    title,
+    assignee: $("taskAssignee").value.trim() || "Unassigned",
+    priority: $("taskPriority").value,
+    status: "todo",
+    comments: []
+  });
+
+  $("taskTitle").value = "";
+  $("taskAssignee").value = "";
+  save();
+  renderTasks();
+};
+
+function renderTasks() {
+  const project = getProject();
+  $("currentProject").textContent = project ? project.name : "Select a project";
+  $("todoList").innerHTML = "";
+  $("progressList").innerHTML = "";
+  $("doneList").innerHTML = "";
+  if (!project) return;
+
+  project.tasks.forEach(task => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<b>${task.title}</b>
+      <small>Assigned to: ${task.assignee}</small>
+      <small>Priority: ${task.priority}</small>`;
+
+    task.comments.forEach(c => {
+      const div = document.createElement("div");
+      div.className = "comment";
+      div.textContent = c;
+      card.appendChild(div);
+    });
+
+    const moveBtn = document.createElement("button");
+    moveBtn.textContent = task.status === "todo" ? "Start" : task.status === "progress" ? "Done" : "Reopen";
+    moveBtn.onclick = () => {
+      task.status = task.status === "todo" ? "progress" : task.status === "progress" ? "done" : "todo";
+      save(); renderTasks();
+    };
+
+    const commentBtn = document.createElement("button");
+    commentBtn.textContent = "Comment";
+    commentBtn.onclick = () => {
+      const text = prompt("Apna comment likho:");
+      if (text) {
+        task.comments.push(currentUser + ": " + text);
+        save(); renderTasks();
+      }
+    };
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = () => {
+      project.tasks = project.tasks.filter(t => t.id !== task.id);
+      save(); renderTasks();
+    };
+
+    card.append(moveBtn, commentBtn, deleteBtn);
+
+    if (task.status === "todo") $("todoList").appendChild(card);
+    else if (task.status === "progress") $("progressList").appendChild(card);
+    else $("doneList").appendChild(card);
+  });
+}
+
+if (currentUser) showApp();
