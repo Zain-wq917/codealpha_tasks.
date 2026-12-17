@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Management Tool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="authBox" class="auth-box">
+  <h1>Project Management Tool</h1>
+  <p id="authTitle">Login to your account</p>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button id="authBtn">Login</button>
+  <p class="switch">New user? <span id="toggleAuth">Sign Up</span></p>
+</div>
+
+<div id="appBox" class="app hidden">
+  <header>
+    <h1>My Projects</h1>
+    <div>
+      <span id="welcome"></span>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <h3>Group Projects</h3>
+      <input type="text" id="projectName" placeholder="New project name">
+      <button id="addProjectBtn">Add Project</button>
+      <ul id="projectList"></ul>
+    </aside>
+
+    <main>
+      <h2 id="currentProject">Select a project</h2>
+
+      <div class="task-form">
+        <input type="text" id="taskTitle" placeholder="Task title">
+        <input type="text" id="taskAssignee" placeholder="Assign to (name)">
+        <select id="taskPriority">
+          <option>Low</option>
+          <option selected>Medium</option>
+          <option>High</option>
+        </select>
+        <button id="addTaskBtn">Add Task</button>
+      </div>
+
+      <div class="board">
+        <div class="column">
+          <h3>To Do</h3>
+          <div id="todoList"></div>
+        </div>
+        <div class="column">
+          <h3>In Progress</h3>
+          <div id="progressList"></div>
+        </div>
+        <div class="column">
+          <h3>Done</h3>
+          <div id="doneList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+  </html>
