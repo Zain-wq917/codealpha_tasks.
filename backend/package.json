@@ -1,0 +1,12 @@
+{
+  "name": "project-management-tool-backend",
+  "version": "1.0.0",
+  "description": "Task 3: Project Management Tool - CodeAlpha Internship",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
